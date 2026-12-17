@@ -1,0 +1,36 @@
+name: Verify wildcard content type
+
+on:
+  push:
+    branches:
+      - verify-wildcard-content-type
+
+env:
+  ENVIRONMENT: TESTING
+  JVM_OPTS: -Xmx1024M
+  GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.workers.max=3 -Xmx4096m -Dorg.gradle.configureondemand=true -Dkotlin.incremental=false -Dorg.gradle.jvmargs="-Xmx4096m -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8"
+  TERM: dumb
+
+jobs:
+  content-type:
+    name: Wildcard Content-Type tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Hermit
+        run: bash .github/workflows/activate-hermit.sh
+
+      - name: Test
+        run: >
+          gradle :misk:test --warn
+          --tests misk.web.marshal.WildcardContentTypeTest
+          --tests misk.web.marshal.UnitResponseTest
+          --tests misk.web.resource.StaticResourceActionTest
+          --tests misk.web.proxy.WebProxyActionTest
+          --tests misk.web.marshal.JsonResponseTest
+          --tests misk.web.actions.NotFoundActionTest
+          :misk:detektMain
+          :misk-admin:test --tests misk.web.metadata.all.AllMetadataActionTest
+          :misk-admin:detektMain
