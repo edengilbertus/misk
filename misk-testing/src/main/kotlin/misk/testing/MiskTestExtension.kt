@@ -190,6 +190,11 @@ internal class MiskTestExtension : BeforeEachCallback, AfterEachCallback {
               injectedModules.invalidate(context.getSortedActionTestModules())
               throw e
             }
+            val probeCause = (e.suppressed.firstOrNull()?.cause ?: e).toString().replace('\n', ' ').take(400)
+            println(
+              "MISK_PROBE_SWALLOWED_STARTUP_FAILURE test=${context.requiredTestClass.name} > ${context.displayName} " +
+                "error=$probeCause"
+            )
           }
           runningServices.add(context.getSortedActionTestModules())
           if (context.reuseInjector()) startedServiceManagers.add(serviceManager!!)
